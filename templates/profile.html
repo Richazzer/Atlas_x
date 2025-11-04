@@ -1,0 +1,66 @@
+# filepath: c:\Users\camaraadmin\Desktop\Richazzer\templates\users\profile.html
+{% extends 'base.html' %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                {% endif %}
+                <h3>{{ user.get_full_name|default:user.username }}</h3>
+                <p class="text-muted">{{ user.bio }}</p>
+            </div>
+        </div>
+
+        <!-- Theme Preferences -->
+        <div class="card mt-3">
+            <div class="card-header">Theme Preference</div>
+            <div class="card-body">
+                <form method="post" action="{% url 'users:change-theme' %}">
+                    {% csrf_token %}
+                    <select name="theme" class="form-select" onchange="this.form.submit()">
+                        <option value="light" {% if user.userprofile.theme_preference == 'light' %}selected{% endif %}>Light</option>
+                        <option value="dark" {% if user.userprofile.theme_preference == 'dark' %}selected{% endif %}>Dark</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Edit Profile</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in user_form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    {% for field in profile_form %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
